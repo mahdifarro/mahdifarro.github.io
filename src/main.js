@@ -2,23 +2,20 @@ import "./styles.css";
 
 // Stops are placed at approximate, city-level positions on purpose, not exact addresses.
 const PLACES = {
-  tabriz:   { n: "1", name: "Tabriz",   lon: 46.29,   lat: 38.07 },
-  tehran:   { n: "2", name: "Tehran",   lon: 51.39,   lat: 35.70 },
-  istanbul: { n: "3", name: "Istanbul", lon: 28.95,   lat: 41.02 },
-  calgary:  { n: "4·5", name: "Calgary", lon: -114.09, lat: 51.05 }
+  tabriz:   { name: "Tabriz",   lon: 46.29,   lat: 38.07 },
+  tehran:   { name: "Tehran",   lon: 51.39,   lat: 35.70 },
+  istanbul: { name: "Istanbul", lon: 28.95,   lat: 41.02 },
+  ucalgary: { name: "University of Calgary", lon: -114.40, lat: 51.12, near: true },
+  courtorderly: { name: "Court Orderly", lon: -113.98, lat: 51.30, near: true },
+  biggeo:   { name: "BigGeo",   lon: -113.80, lat: 50.98, near: true }
 };
-// Which place each card belongs to. University and BigGeo share the Calgary marker.
-const STOP_PLACE = { about: null, tabriz: "tabriz", tehran: "tehran", istanbul: "istanbul", ucalgary: "calgary", biggeo: "calgary", papers: "calgary" };
-const ROUTE = [
-  { key: "tabriz", n: "1", label: "Tabriz" },
-  { key: "tehran", n: "2", label: "Tehran" },
-  { key: "istanbul", n: "3", label: "Istanbul" },
-  { key: "ucalgary", n: "4", label: "University" },
-  { key: "biggeo", n: "5", label: "BigGeo" }
-];
-const ORDER = ROUTE.map((r) => r.key);
-const LINE = ["tabriz", "tehran", "istanbul", "calgary"]; // places the route line passes through
-const CARD_TITLE = { ucalgary: "Calgary · University", biggeo: "Calgary · BigGeo", papers: "Calgary · University" };
+// Which place each card belongs to. The three Calgary stops sit a little apart on purpose (not real addresses).
+const STOP_PLACE = { about: null, tabriz: "tabriz", tehran: "tehran", istanbul: "istanbul", ucalgary: "ucalgary", courtorderly: "courtorderly", biggeo: "biggeo", papers: "ucalgary" };
+// The route, in order.
+const ORDER = ["tabriz", "tehran", "istanbul", "ucalgary", "courtorderly", "biggeo"];
+const NAV_LABEL = { tabriz: "Tabriz", tehran: "Tehran", istanbul: "Istanbul", ucalgary: "UCalgary", courtorderly: "Court Orderly", biggeo: "BigGeo" };
+const FIRST_STOP = { tabriz: "tabriz", tehran: "tehran", istanbul: "istanbul", ucalgary: "ucalgary", courtorderly: "courtorderly", biggeo: "biggeo" };
+const LINE = ["tabriz", "tehran", "istanbul", "ucalgary", "courtorderly", "biggeo"]; // places the route line passes through
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isWide = () => innerWidth > 820;
@@ -51,12 +48,13 @@ const sy = (y) => -(y - cam.y) * cam.k + H / 2 + offsetY();
 const inv = (px, py) => ({ x: (px - W / 2 - offsetX()) / cam.k + cam.x, y: -(py - H / 2 - offsetY()) / cam.k + cam.y });
 
 function worldView() {
-  const x0 = mx(PLACES.calgary.lon) - 25, x1 = mx(PLACES.tehran.lon) + 22, y0 = 25, y1 = 66;
+  const x0 = mx(PLACES.ucalgary.lon) - 25, x1 = mx(PLACES.tehran.lon) + 48, y0 = 25, y1 = 66;
   const availW = W - (isWide() ? 520 : 40);
   const availH = isWide() ? H - 160 : H * 0.45;
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.min(availW / (x1 - x0), availH / (y1 - y0)) };
 }
-const placeView = (p) => ({ x: mx(p.lon), y: my(p.lat), k: (Math.min(W, 1400) / 5) * (isWide() ? 1 : 0.7) });
+// Calgary stops sit close together, so zoom in further there to keep them apart on screen.
+const placeView = (p) => ({ x: mx(p.lon), y: my(p.lat), k: (Math.min(W, 1400) / 5) * (isWide() ? 1 : 0.7) * (p.near ? (isWide() ? 1.8 : 2.8) : 1) });
 const targetFor = (key) => (STOP_PLACE[key] ? placeView(PLACES[STOP_PLACE[key]]) : worldView());
 
 let fly = null;
@@ -114,7 +112,15 @@ canvas.addEventListener("pointerdown", (e) => {
   fly = null; drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y };
   canvas.classList.add("dragging"); canvas.setPointerCapture(e.pointerId);
 });
-canvas.addEventListener("pointerup", () => { drag = null; canvas.classList.remove("dragging"); });
+canvas.addEventListener("pointerup", (e) => {
+  const moved = drag ? Math.hypot(e.clientX - drag.x, e.clientY - drag.y) : 99;
+  drag = null; canvas.classList.remove("dragging");
+  if (moved > 5) return;
+  // a click (not a drag) on a city goes to that city's first card
+  for (const [key, p] of Object.entries(PLACES)) {
+    if (Math.hypot(e.clientX - sx(mx(p.lon)), e.clientY - sy(my(p.lat))) < 18) { navigate(FIRST_STOP[key]); return; }
+  }
+});
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault(); fly = null;
   const before = inv(e.clientX, e.clientY);
@@ -125,10 +131,8 @@ canvas.addEventListener("wheel", (e) => {
 
 // ---------- navigation ----------
 const card = document.getElementById("card");
-const route = document.getElementById("route");
 const CONTENT = {};
 document.querySelectorAll("#stops [data-stop]").forEach((s) => { CONTENT[s.dataset.stop] = s.innerHTML; });
-route.innerHTML = ROUTE.map((r, i) => (i ? "<span></span>" : "") + `<a href="#${r.key}" data-go="${r.key}"><i>${r.n}</i>${r.label}</a>`).join("");
 
 let current = null;
 function go(key, animate = true) {
@@ -141,7 +145,7 @@ function go(key, animate = true) {
     const i = ORDER.indexOf(key);
     if (i >= 0) {
       const prev = ORDER[i - 1], next = ORDER[i + 1];
-      nav = `<div class="nav"><a class="${prev ? "" : "off"}" href="#${prev || key}" data-go="${prev || ""}">← Previous</a><span>Stop ${i + 1} of ${ORDER.length}</span><a class="${next ? "" : "off"}" href="#${next || key}" data-go="${next || ""}">Next →</a></div>`;
+      nav = `<div class="nav"><a class="${prev ? "" : "off"}" href="#${prev || key}" data-go="${prev || ""}">← ${prev ? NAV_LABEL[prev] : "Start"}</a><a class="${next ? "" : "off"}" href="#${next || key}" data-go="${next || ""}">${next ? NAV_LABEL[next] : "Now"} →</a></div>`;
     }
     card.innerHTML = CONTENT[key] + nav;
     card.scrollTop = 0;
@@ -149,20 +153,21 @@ function go(key, animate = true) {
   }, animate && !reduceMotion ? 300 : 0);
   document.querySelectorAll(".tabs a[data-go]").forEach((a) => a.classList.toggle("on",
     a.dataset.go === key || (a.dataset.go === "biggeo" && ORDER.includes(key))));
-  route.querySelectorAll("a").forEach((a) => a.classList.toggle("on", a.dataset.go === key));
   flyTo(targetFor(key), animate ? 1800 : 0);
+}
+function navigate(key) {
+  if (location.hash !== `#${key}`) history.pushState(null, "", `#${key}`);
+  go(key);
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-go]");
   if (!t || !t.dataset.go) return;
   e.preventDefault();
-  if (location.hash !== `#${t.dataset.go}`) history.pushState(null, "", `#${t.dataset.go}`);
-  go(t.dataset.go);
+  navigate(t.dataset.go);
 });
 addEventListener("popstate", () => go(location.hash.slice(1) || "about"));
 
 // ---------- render ----------
-const lensEl = document.getElementById("lens");
 function frame(now) {
   stepFly(now);
   ctx.clearRect(0, 0, W, H);
@@ -170,7 +175,6 @@ function frame(now) {
   // dots, with a cursor "lens" that highlights and counts the points under it
   const lensR = isWide() ? 90 : 0, lr2 = lensR * lensR;
   const lensOn = mouse.in && !drag && lensR > 0;
-  let lensCount = 0;
   const xMin = inv(0, 0).x, xMax = inv(W, 0).x, yMax = inv(0, 0).y, yMin = inv(0, H).y;
   for (let l = 0; l < 2; l++) {
     const al = layerAlpha(l);
@@ -193,7 +197,6 @@ function frame(now) {
     }
     ctx.fill();
     if (hits.length) {
-      lensCount += hits.length / 2;
       const s2 = size * 1.5;
       ctx.fillStyle = "#1d5fa0";
       ctx.beginPath();
@@ -222,50 +225,43 @@ function frame(now) {
   }
   ctx.setLineDash([]);
 
-  // numbered stops
+  // city markers: a dot and a name; Tabriz says "Start here" before the route starts
   const pulse = reduceMotion ? 0.5 : (now / 1600) % 1;
   const zoomedOut = cam.k < 60;
   for (const [key, p] of Object.entries(PLACES)) {
     const px = sx(mx(p.lon)), py = sy(my(p.lat));
-    if (px < -80 || px > W + 80 || py < -60 || py > H + 60) continue;
+    if (px < -120 || px > W + 60 || py < -60 || py > H + 60) continue;
     const on = key === curPlace;
-    ctx.font = "600 11.5px system-ui, sans-serif";
-    const rw = Math.max(22, ctx.measureText(p.n).width + 12);
     if (on) {
       ctx.strokeStyle = `rgba(29,95,160,${1 - pulse})`; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(px, py, 12 + pulse * 22, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 7 + pulse * 20, 0, 7); ctx.stroke();
     }
     ctx.fillStyle = on ? "#1d5fa0" : "#16161a";
-    ctx.beginPath(); ctx.roundRect(px - rw / 2, py - 11, rw, 22, 11); ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, on ? 6.5 : 5, 0, 7); ctx.fill();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(p.n, px, py + 0.5);
-    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 
-    const name = on && CARD_TITLE[current] ? CARD_TITLE[current] : p.name;
-    ctx.font = `${on ? 600 : 500} 12.5px system-ui, sans-serif`;
-    const w = ctx.measureText(name).width + 12;
+    const start = key === "tabriz" && current === "about";
+    // Zoomed out, the three Calgary dots overlap, so they share one label.
+    if (zoomedOut && (key === "courtorderly" || key === "biggeo")) continue;
+    const name = start ? "Tabriz · Start here" : zoomedOut && key === "ucalgary" ? "UCalgary · Court Orderly · BigGeo" : p.name;
+    ctx.font = `${on || start ? 500 : 400} 12px "IBM Plex Mono", ui-monospace, monospace`;
+    const w = ctx.measureText(name).width + 14;
     // When zoomed out, Tabriz, Tehran and Istanbul sit close together, so spread their labels.
-    const side = zoomedOut ? ({ istanbul: "left", tabriz: "above", tehran: "below" }[key] || "right") : "right";
-    let lx = px + rw / 2 + 4, ly = py - 10;
-    if (side === "left") lx = px - rw / 2 - 4 - w;
-    if (side === "above") { lx = px - w / 2; ly = py - 36; }
-    if (side === "below") { lx = px - w / 2 + 10; ly = py + 15; }
-    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(lx, ly, w, 20);
-    ctx.fillStyle = on ? "#1d5fa0" : "#16161a"; ctx.fillText(name, lx + 6, ly + 14);
+    const side = zoomedOut ? ({ istanbul: "left", tabriz: "aboveRight", tehran: "below" }[key] || "right") : "right";
+    let lx = px + 11, ly = py - 11;
+    if (side === "left") lx = px - 11 - w;
+    if (side === "aboveRight") { lx = px + 4; ly = py - 38; }
+    if (side === "below") { lx = px - w / 2 + 10; ly = py + 14; }
+    ctx.fillStyle = start ? "#16161a" : "rgba(255,255,255,.92)";
+    ctx.beginPath(); ctx.roundRect(lx, ly, w, 22, 4); ctx.fill();
+    ctx.fillStyle = start ? "#fff" : on ? "#1d5fa0" : "#16161a";
+    ctx.fillText(name, lx + 7, ly + 15);
   }
 
-  // lens ring and readout
+  // lens ring
   if (lensOn) {
-    ctx.strokeStyle = "rgba(29,95,160,.55)"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(29,95,160,.45)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(mouse.x, mouse.y, lensR, 0, 7); ctx.stroke();
-    const c = inv(mouse.x, mouse.y), lat = c.y, lon = c.x / KX;
-    const km = ((2 * lensR) / cam.k) * 111.32;
-    const kmTxt = km >= 100 ? `${Math.round(km).toLocaleString()} km` : `${km.toFixed(1)} km`;
-    const where = Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? ` · ${lat.toFixed(2)}°, ${lon.toFixed(2)}°` : "";
-    lensEl.textContent = `${lensCount.toLocaleString()} points · ${kmTxt} across${where}`;
-  } else {
-    lensEl.textContent = "Hover the map to query it";
   }
   requestAnimationFrame(frame);
 }

@@ -8,9 +8,9 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%2316161a'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%23f7f6f2' font-family='Georgia,serif'>MF</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="/assets/index-CbVc3YoJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-B5dirsU7.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="/assets/index-Bg2RBDSp.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BctTL7eO.css">
   </head>
   <body>
     <canvas id="map" aria-hidden="true"></canvas>
@@ -25,7 +25,7 @@
       </nav>
     </header>
 
-    <div class="hint" id="hint">Move your cursor over the map · drag to pan · scroll to zoom</div>
+    <div class="hint" id="hint">Drag the map, scroll to zoom, click a city</div>
 
     <main class="card" id="card" aria-live="polite"></main>
 
@@ -35,8 +35,6 @@
         <a href="https://www.linkedin.com/in/mahdi-farrokhimaleki/" target="_blank" rel="noreferrer">LinkedIn</a>
         <a href="https://github.com/mahdifarro" target="_blank" rel="noreferrer">GitHub</a>
       </div>
-      <nav class="route" id="route" aria-label="Route"></nav>
-      <div class="lens" id="lens">&nbsp;</div>
     </footer>
 
     <!-- Card content lives in the HTML so it stays readable without the map. -->
@@ -77,19 +75,30 @@
       </section>
 
       <section data-stop="ucalgary">
-        <p class="kicker"><span>2023 – 2026</span><span>Calgary</span></p>
-        <h2>University of Calgary</h2><p class="sub">M.Sc. in Computer Science</p>
+        <p class="kicker"><span>Sep 2023 – Apr 2026</span><span>Calgary</span></p>
+        <h2>University of Calgary</h2>
+        <p class="sub">Research, and a GIS internship alongside it</p>
         <h3>Research Assistant · Serious Games Research Group</h3>
         <ul>
-          <li>Built a repair pipeline that makes GAN-generated game levels physically stable using YOLO segmentation, improving generation efficiency by 45%. Three papers. <a href="#papers" data-go="papers">See publications →</a></li>
+          <li>Built a repair pipeline that makes GAN-generated game levels physically stable, using YOLO segmentation and simulation, improving generation efficiency by 45%.</li>
+          <li>Built level-to-image encoding, a segmentation dataset of hand-repaired levels, and automated scoring in a Unity physics simulator. <a href="#papers" data-go="papers">See publications →</a></li>
         </ul>
-        <h3>AI Software Engineer · Multisensory Studio</h3>
+        <h3>GIS R&amp;D Intern · City of Calgary <span class="when">May 2024 – Sep 2025</span></h3>
         <ul>
-          <li>Built and deployed <a href="https://courtorderly.ca/" target="_blank" rel="noreferrer">Court Orderly</a>, an AI platform on AWS that turns legal case files into drafted court orders, and owned its security and compliance.</li>
+          <li>Developed ArcGIS simulation and analysis tools on city-scale geospatial data for the city's Digital Twin.</li>
+          <li>Generated 3D city models from aerial imagery and integrated them into ArcGIS and Unity.</li>
+          <li>Built full-stack web applications that gave departments across the city shared access to urban data.</li>
         </ul>
-        <h3>Alongside: GIS R&amp;D Intern · City of Calgary (2024–25)</h3>
+      </section>
+
+      <section data-stop="courtorderly">
+        <p class="kicker"><span>Oct 2025 – Jun 2026</span><span>Calgary</span></p>
+        <h2><a href="https://courtorderly.ca/" target="_blank" rel="noreferrer">Court Orderly ↗</a></h2>
+        <p class="sub">AI Software Engineer · Multisensory Studio, University of Calgary</p>
         <ul>
-          <li>ArcGIS analysis tools, 3D city models from aerial imagery, and web apps for the city's Digital Twin.</li>
+          <li>Built and deployed Court Orderly, an AI platform on AWS that turns legal case files into drafted court orders, using OCR and LLMs to extract cited facts.</li>
+          <li>Designed a FastAPI and React architecture that plugs in OCR and LLM providers such as Textract, Bedrock and OpenAI, with background processing, admin-configurable templates and 300+ automated tests.</li>
+          <li>Owned security and compliance for sensitive legal data, including MFA, consent and retention workflows, privacy-law compliance and Canadian data hosting.</li>
         </ul>
       </section>
 
@@ -106,7 +115,7 @@
       </section>
 
       <section data-stop="papers">
-        <p class="kicker"><span>Publications</span><span>University of Calgary</span></p>
+        <p class="kicker"><span>Publications</span><span>2024 – 2025</span></p>
         <h2>Papers</h2><p class="sub">Machine learning for games and XR</p>
         <div class="pub"><a href="https://ojs.aaai.org/index.php/AIIDE/article/view/36826" target="_blank" rel="noreferrer">From Unstable to Playable: Stabilizing Angry Birds Levels via Object Segmentation</a><small>AIIDE 2025</small></div>
         <div class="pub"><a href="https://ojs.aaai.org/index.php/AIIDE/article/view/31877" target="_blank" rel="noreferrer">Procedural Content Generation in Games: A Survey with Insights on Emerging LLM Integration</a><small>AIIDE 2024</small></div>
