@@ -47,8 +47,9 @@ const sx = (x) => (x - cam.x) * cam.k + W / 2 + offsetX();
 const sy = (y) => -(y - cam.y) * cam.k + H / 2 + offsetY();
 const inv = (px, py) => ({ x: (px - W / 2 - offsetX()) / cam.k + cam.x, y: -(py - H / 2 - offsetY()) / cam.k + cam.y });
 
+// Landing view: the whole world.
 function worldView() {
-  const x0 = mx(PLACES.ucalgary.lon) - 25, x1 = mx(PLACES.tehran.lon) + 48, y0 = 25, y1 = 66;
+  const x0 = mx(-170), x1 = mx(180), y0 = -48, y1 = 76;
   const availW = W - (isWide() ? 520 : 40);
   const availH = isWide() ? H - 160 : H * 0.45;
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.min(availW / (x1 - x0), availH / (y1 - y0)) };
@@ -99,15 +100,27 @@ function layerAlpha(l) {
 }
 
 // ---------- interaction ----------
-const mouse = { x: 0, y: 0, in: false };
 let drag = null;
+let hovered = null;    // place key under the cursor
+let targets = [];      // clickable areas (dots and labels), rebuilt every frame
 const hint = document.getElementById("hint");
+function hitTest(x, y) {
+  for (let i = targets.length - 1; i >= 0; i--) {
+    const t = targets[i];
+    if (t.r ? Math.hypot(x - t.x, y - t.y) < t.r : x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) return t.key;
+  }
+  return null;
+}
 canvas.addEventListener("pointermove", (e) => {
-  mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = e.pointerType === "mouse";
-  if (drag) { cam.x = drag.cx - (e.clientX - drag.x) / cam.k; cam.y = drag.cy + (e.clientY - drag.y) / cam.k; }
-  hint.style.opacity = 0;
+  if (drag) {
+    cam.x = drag.cx - (e.clientX - drag.x) / cam.k; cam.y = drag.cy + (e.clientY - drag.y) / cam.k;
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) hint.style.opacity = 0;
+    return;
+  }
+  hovered = hitTest(e.clientX, e.clientY);
+  canvas.style.cursor = hovered ? "crosshair" : "";
 });
-canvas.addEventListener("pointerleave", () => { mouse.in = false; });
+canvas.addEventListener("pointerleave", () => { hovered = null; canvas.style.cursor = ""; });
 canvas.addEventListener("pointerdown", (e) => {
   fly = null; drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y };
   canvas.classList.add("dragging"); canvas.setPointerCapture(e.pointerId);
@@ -116,10 +129,9 @@ canvas.addEventListener("pointerup", (e) => {
   const moved = drag ? Math.hypot(e.clientX - drag.x, e.clientY - drag.y) : 99;
   drag = null; canvas.classList.remove("dragging");
   if (moved > 5) return;
-  // a click (not a drag) on a city goes to that city's first card
-  for (const [key, p] of Object.entries(PLACES)) {
-    if (Math.hypot(e.clientX - sx(mx(p.lon)), e.clientY - sy(my(p.lat))) < 18) { navigate(FIRST_STOP[key]); return; }
-  }
+  // a click (not a drag) on a place goes to that place's card
+  const key = hitTest(e.clientX, e.clientY);
+  if (key) navigate(FIRST_STOP[key]);
 });
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault(); fly = null;
@@ -172,9 +184,7 @@ function frame(now) {
   stepFly(now);
   ctx.clearRect(0, 0, W, H);
 
-  // dots, with a cursor "lens" that highlights and counts the points under it
-  const lensR = isWide() ? 90 : 0, lr2 = lensR * lensR;
-  const lensOn = mouse.in && !drag && lensR > 0;
+  // background dots
   const xMin = inv(0, 0).x, xMax = inv(W, 0).x, yMax = inv(0, 0).y, yMin = inv(0, H).y;
   for (let l = 0; l < 2; l++) {
     const al = layerAlpha(l);
@@ -183,26 +193,13 @@ function frame(now) {
     ctx.globalAlpha = al;
     ctx.fillStyle = "#c6c1b4";
     ctx.beginPath();
-    const hits = [];
     for (let i = 0; i < N; i++) {
       if (PL[i] !== l) continue;
       const x = PX[i], y = PY[i];
       if (x < xMin || x > xMax || y < yMin || y > yMax) continue;
-      const px = sx(x), py = sy(y);
-      if (lensOn) {
-        const dx = px - mouse.x, dy = py - mouse.y;
-        if (dx * dx + dy * dy < lr2) { hits.push(px, py); continue; }
-      }
-      ctx.rect(px - size / 2, py - size / 2, size, size);
+      ctx.rect(sx(x) - size / 2, sy(y) - size / 2, size, size);
     }
     ctx.fill();
-    if (hits.length) {
-      const s2 = size * 1.5;
-      ctx.fillStyle = "#1d5fa0";
-      ctx.beginPath();
-      for (let j = 0; j < hits.length; j += 2) ctx.rect(hits[j] - s2 / 2, hits[j + 1] - s2 / 2, s2, s2);
-      ctx.fill();
-    }
   }
   ctx.globalAlpha = 1;
 
@@ -228,16 +225,19 @@ function frame(now) {
   // city markers: a dot and a name; Tabriz says "Start here" before the route starts
   const pulse = reduceMotion ? 0.5 : (now / 1600) % 1;
   const zoomedOut = cam.k < 60;
+  const nextTargets = [];
   for (const [key, p] of Object.entries(PLACES)) {
     const px = sx(mx(p.lon)), py = sy(my(p.lat));
     if (px < -120 || px > W + 60 || py < -60 || py > H + 60) continue;
     const on = key === curPlace;
+    const hot = key === hovered || (zoomedOut && key === "ucalgary" && (hovered === "courtorderly" || hovered === "biggeo"));
+    nextTargets.push({ key, x: px, y: py, r: 14 });
     if (on) {
       ctx.strokeStyle = `rgba(29,95,160,${1 - pulse})`; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(px, py, 7 + pulse * 20, 0, 7); ctx.stroke();
     }
     ctx.fillStyle = on ? "#1d5fa0" : "#16161a";
-    ctx.beginPath(); ctx.arc(px, py, on ? 6.5 : 5, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, on || hot ? 6.5 : 5, 0, 7); ctx.fill();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
 
     const start = key === "tabriz" && current === "about";
@@ -252,21 +252,16 @@ function frame(now) {
     if (side === "left") lx = px - 11 - w;
     if (side === "aboveRight") { lx = px + 4; ly = py - 38; }
     if (side === "below") { lx = px - w / 2 + 10; ly = py + 14; }
-    ctx.fillStyle = start ? "#16161a" : "rgba(255,255,255,.92)";
+    nextTargets.push({ key, x: lx, y: ly, w, h: 22 });
+    ctx.fillStyle = start ? (hot ? "#1d5fa0" : "#16161a") : hot ? "#e8eef6" : "rgba(255,255,255,.92)";
     ctx.beginPath(); ctx.roundRect(lx, ly, w, 22, 4); ctx.fill();
-    ctx.fillStyle = start ? "#fff" : on ? "#1d5fa0" : "#16161a";
+    ctx.fillStyle = start ? "#fff" : on || hot ? "#1d5fa0" : "#16161a";
     ctx.fillText(name, lx + 7, ly + 15);
   }
-
-  // lens ring
-  if (lensOn) {
-    ctx.strokeStyle = "rgba(29,95,160,.45)"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(mouse.x, mouse.y, lensR, 0, 7); ctx.stroke();
-  }
+  targets = nextTargets;
   requestAnimationFrame(frame);
 }
 
-const start = worldView();
-Object.assign(cam, start, { k: start.k * 0.6 });
+Object.assign(cam, worldView());
 go(location.hash.slice(1) || "about", true);
 requestAnimationFrame(frame);
