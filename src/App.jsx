@@ -41,7 +41,7 @@ const selectedWork = [
 ];
 
 const experience = [
-  { role: "Platform Engineer", org: "BigGeo", dates: "Aug 2026 – Present", line: "Data platform: ETL, query engine and caching, CI/CD, observability and agent tooling." },
+  { role: "Platform Engineer", org: "BigGeo", dates: "Aug 2026 – Present", line: "Platform team, full stack: services and web apps, Rust and C++ engine work with the core team, ETL and query performance, CI/CD, observability and agent tooling." },
   { role: "AI Software Engineer", org: "Multisensory Studio, University of Calgary", dates: "Oct 2025 – Jun 2026", line: "Built and secured Court Orderly, an AI platform for drafting court orders." },
   { role: "Research Assistant", org: "Serious Games Research Group, University of Calgary", dates: "Sep 2023 – Apr 2026", line: "ML repair of generated game levels with YOLO segmentation and physics simulation; 45% better generation efficiency; three papers." },
   { role: "GIS R&D Intern", org: "City of Calgary", dates: "May 2024 – Sep 2025", line: "ArcGIS analysis tools, 3D city models from aerial imagery and web apps for the city's Digital Twin." },
@@ -82,10 +82,10 @@ function App() {
         <h1>Mahdi Farrokhimaleki</h1>
         <p className="role">Platform engineer at BigGeo, Calgary</p>
         <p>
-          I design and run the data platform under BigGeo's spatial products: the ETL system, the query engine
-          and its caching, and the build, deploy and monitoring pipeline around them. I like to measure before
-          I optimize, keep systems simple to operate, and put agents to work where they remove routine toil
-          without taking people out of the loop.
+          I'm on BigGeo's platform team and work across the stack: the services and web apps on top, the Rust
+          and C++ engine underneath with our core team, and the data pipelines, CI/CD and monitoring that hold
+          it together. I like to measure before I optimize, keep systems simple to operate, and put agents to
+          work where they remove routine toil without taking people out of the loop.
         </p>
         <p>
           Before BigGeo I built <a href="https://courtorderly.ca/" target="_blank" rel="noreferrer">Court Orderly</a>,
