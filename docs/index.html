@@ -3,16 +3,116 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mahdi Farrokhimaleki, platform engineer in Calgary. Data infrastructure, query engines, CI/CD and applied ML." />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231d1c1a'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%23fbfaf7' font-family='Georgia,serif'>MF</text></svg>" />
     <title>Mahdi Farrokhimaleki</title>
+    <meta name="description" content="Mahdi Farrokhimaleki, platform engineer at BigGeo in Calgary, focused on data and machine learning." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%2316161a'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%23f7f6f2' font-family='Georgia,serif'>MF</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="/assets/index-C0m04oHO.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-0axuNd0g.css">
+    <script type="module" crossorigin src="/assets/index-CbVc3YoJ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-B5dirsU7.css">
   </head>
   <body>
-    <div id="root"></div>
+    <canvas id="map" aria-hidden="true"></canvas>
+
+    <header class="bar top">
+      <a class="brand" href="#about" data-go="about">Mahdi Farrokhimaleki</a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#about" data-go="about">About</a>
+        <a href="#biggeo" data-go="biggeo">Experience</a>
+        <a href="#papers" data-go="papers">Publications</a>
+        <a href="/Mahdi_Farrokhimaleki resume.pdf" target="_blank" rel="noreferrer">Resume</a>
+      </nav>
+    </header>
+
+    <div class="hint" id="hint">Move your cursor over the map · drag to pan · scroll to zoom</div>
+
+    <main class="card" id="card" aria-live="polite"></main>
+
+    <footer class="bar bottom">
+      <div class="links">
+        <a href="mailto:mahdifarro@gmail.com">Email</a>
+        <a href="https://www.linkedin.com/in/mahdi-farrokhimaleki/" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="https://github.com/mahdifarro" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <nav class="route" id="route" aria-label="Route"></nav>
+      <div class="lens" id="lens">&nbsp;</div>
+    </footer>
+
+    <!-- Card content lives in the HTML so it stays readable without the map. -->
+    <div id="stops" hidden>
+      <section data-stop="about">
+        <p class="kicker"><span>Calgary, Canada</span></p>
+        <h1>Mahdi Farrokhimaleki</h1>
+        <p class="sub">Platform engineer at BigGeo</p>
+        <p>I'm a platform engineer with a focus on data and machine learning. Most of my work is about how data moves through our platform and how fast we can query it, from the ETL system to caching on billion-row datasets.</p>
+        <p>The map behind this card is made of points, like the data I work with. Follow my route from Tabriz to Calgary, or drag the map around.</p>
+        <div class="cl"><a href="#tabriz" data-go="tabriz">Start the route →</a><a href="/Mahdi_Farrokhimaleki resume.pdf" target="_blank" rel="noreferrer">Resume (PDF)</a></div>
+      </section>
+
+      <section data-stop="tabriz">
+        <p class="kicker"><span>2018 – 2023</span><span>Tabriz, Iran</span></p>
+        <h2>Where it started</h2><p class="sub">University of Tabriz</p>
+        <ul>
+          <li>B.Sc. in Computer Engineering (2018–2022).</li>
+          <li>Research Assistant at the APA AI Lab (2022–2023), working on active learning with pseudo-labeling in PyTorch.</li>
+        </ul>
+      </section>
+
+      <section data-stop="tehran">
+        <p class="kicker"><span>Feb 2021 – Aug 2021</span><span>Tehran, Iran</span></p>
+        <h2>Game Developer</h2><p class="sub">Moraba Games</p>
+        <ul>
+          <li>Developed hyper-casual mobile games with a focus on rapid prototyping and iteration.</li>
+          <li>Optimized ad placement and user experience, increasing ad revenue by about 40%.</li>
+        </ul>
+      </section>
+
+      <section data-stop="istanbul">
+        <p class="kicker"><span>Sep 2021 – Jan 2022</span><span>Istanbul, Türkiye</span></p>
+        <h2>Game Developer</h2><p class="sub">Unipoly Games</p>
+        <ul>
+          <li>Developed mobile games for iOS and Android in C# and Unity, working in an Agile team.</li>
+        </ul>
+      </section>
+
+      <section data-stop="ucalgary">
+        <p class="kicker"><span>2023 – 2026</span><span>Calgary</span></p>
+        <h2>University of Calgary</h2><p class="sub">M.Sc. in Computer Science</p>
+        <h3>Research Assistant · Serious Games Research Group</h3>
+        <ul>
+          <li>Built a repair pipeline that makes GAN-generated game levels physically stable using YOLO segmentation, improving generation efficiency by 45%. Three papers. <a href="#papers" data-go="papers">See publications →</a></li>
+        </ul>
+        <h3>AI Software Engineer · Multisensory Studio</h3>
+        <ul>
+          <li>Built and deployed <a href="https://courtorderly.ca/" target="_blank" rel="noreferrer">Court Orderly</a>, an AI platform on AWS that turns legal case files into drafted court orders, and owned its security and compliance.</li>
+        </ul>
+        <h3>Alongside: GIS R&amp;D Intern · City of Calgary (2024–25)</h3>
+        <ul>
+          <li>ArcGIS analysis tools, 3D city models from aerial imagery, and web apps for the city's Digital Twin.</li>
+        </ul>
+      </section>
+
+      <section data-stop="biggeo">
+        <p class="kicker"><span>Aug 2026 – Present</span><span>Calgary</span></p>
+        <h2>Platform Engineer</h2><p class="sub">BigGeo</p>
+        <ul>
+          <li>Designed and led an in-house ETL system on Argo Workflows, now one of the platform's main tools for data processing and querying.</li>
+          <li>Made sampling 22× faster and cut runtime 38% on the largest workloads of the production query engine, on billion-row geospatial data.</li>
+          <li>Created a two-level result caching strategy for large exports and queries over billions of rows.</li>
+          <li>Cut CI/CD cost 93% and median pipeline time from 46 to 10 minutes.</li>
+          <li>Built dashboards, structured logging and an agentic bug-fix loop with engineers in the loop.</li>
+        </ul>
+      </section>
+
+      <section data-stop="papers">
+        <p class="kicker"><span>Publications</span><span>University of Calgary</span></p>
+        <h2>Papers</h2><p class="sub">Machine learning for games and XR</p>
+        <div class="pub"><a href="https://ojs.aaai.org/index.php/AIIDE/article/view/36826" target="_blank" rel="noreferrer">From Unstable to Playable: Stabilizing Angry Birds Levels via Object Segmentation</a><small>AIIDE 2025</small></div>
+        <div class="pub"><a href="https://ojs.aaai.org/index.php/AIIDE/article/view/31877" target="_blank" rel="noreferrer">Procedural Content Generation in Games: A Survey with Insights on Emerging LLM Integration</a><small>AIIDE 2024</small></div>
+        <div class="pub"><a href="https://cspages.ucalgary.ca/~richard.zhao1/publications/2024realxr-ai-xr.pdf" target="_blank" rel="noreferrer">Exploring the Potential of Generative AI in Prototyping XR Applications</a><small>AVI 2024 Workshop</small></div>
+      </section>
+    </div>
+
   </body>
 </html>
