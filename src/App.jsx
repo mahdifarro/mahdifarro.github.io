@@ -9,104 +9,52 @@ const links = {
   resume: `${base}Mahdi_Farrokhimaleki resume.pdf`
 };
 
-const experience = [
+const selectedWork = [
   {
-    role: "Platform Engineer",
-    org: "BigGeo",
-    place: "Calgary",
-    dates: "Aug 2026 – Present",
-    bullets: [
-      "Designed and led an in-house ETL system on Argo Workflows with a custom library of data functions, taking it from prototype to production as one of the platform's main tools for data processing and querying.",
-      "Improved the performance of the production query engine on billion-row geospatial data, making sampling 22× faster and cutting runtime 38% on the largest workloads.",
-      "Created a new caching strategy built on two-level result caching, letting the query engine handle large exports and queries over billions of rows without recomputing unchanged results.",
-      "Cut CI/CD cost 93% and pipeline time from a 46-minute median to 10 minutes by adding Docker image caching and a change-aware build strategy.",
-      "Built Datadog and Grafana dashboards, structured logging and an agentic bug-fix loop: errors in the logs become tickets, an agent opens a fix PR, a second agent reviews it, a third verifies it in a test environment, and engineers can approve or redirect at any step."
-    ]
+    title: "An in-house ETL system",
+    where: "BigGeo · 2026",
+    body: "I designed and led a step-based ETL system on Argo Workflows. Pipelines are written as signed step lists, compiled into Kubernetes workflows, and run Rust and DuckDB steps from a shared library of data functions. I took it from prototype to production, and it is now one of the platform's main tools for data processing and querying."
   },
   {
-    role: "AI Software Engineer",
-    org: "Multisensory Studio, University of Calgary",
-    place: "Calgary",
-    dates: "Oct 2025 – Jun 2026",
-    bullets: [
-      <>Built and deployed <a href="https://courtorderly.ca/" target="_blank" rel="noreferrer">Court Orderly</a>, an AI platform on AWS that turns legal case files into drafted court orders, using OCR and LLMs to extract cited facts.</>,
-      "Designed a FastAPI and React architecture that plugs in OCR and LLM providers such as Textract, Bedrock and OpenAI, with background processing, admin-configurable templates and 300+ automated tests.",
-      "Owned security and compliance for sensitive legal data, keeping the platform secure and privacy-law compliant: MFA, consent and retention workflows, and Canadian data hosting."
-    ]
+    title: "Making CI/CD cheaper and faster",
+    where: "BigGeo · 2026",
+    body: "I started by measuring: a weekly report on where pipeline time and money went. It showed most builds redoing work that had not changed, so I added Docker image caching and a change-aware build strategy that only rebuilds what a commit touches.",
+    result: "Cost down 93%. Median pipeline 46 min to 10 min; p95 2 h to 18 min."
   },
   {
-    role: "Research Assistant",
-    org: "Serious Games Research Group, University of Calgary",
-    place: "Calgary",
-    dates: "Sep 2023 – Apr 2026",
-    bullets: [
-      "Built a repair pipeline that makes GAN-generated game levels physically stable, using YOLO segmentation to locate unstable structures and simulation to verify each fix, improving generation efficiency by 45%.",
-      "Built level-to-image encoding, a segmentation dataset of hand-repaired levels, and automated scoring in a Unity physics simulator."
-    ]
+    title: "Query performance at billion-row scale",
+    where: "BigGeo · 2026",
+    body: "I reworked hot paths in the production query engine on billion-row geospatial data, replacing a full scan in sampling, and designed a two-level result cache so large exports and repeated queries skip recomputing unchanged results.",
+    result: "Sampling 22× faster; runtime down 38% on the largest workloads."
   },
   {
-    role: "GIS R&D Intern",
-    org: "City of Calgary",
-    place: "Calgary",
-    dates: "May 2024 – Sep 2025",
-    bullets: [
-      "Developed ArcGIS simulation and analysis tools on city-scale geospatial data for the city's Digital Twin.",
-      "Generated 3D city models from aerial imagery and integrated them into ArcGIS and Unity for interactive visualization.",
-      "Built full-stack web applications that gave departments across the city shared access to urban data."
-    ]
+    title: "An agentic bug-fix loop",
+    where: "BigGeo · 2026",
+    body: "After building Datadog and Grafana dashboards and structured logging, I connected them to agents. An error in the logs becomes a ticket, one agent opens a fix PR, a second reviews it, a third verifies it in a test environment, and an engineer can approve or redirect at any step."
   },
   {
-    role: "Research Assistant",
-    org: "APA AI Lab, University of Tabriz",
-    place: "Tabriz",
-    dates: "Feb 2022 – Aug 2023",
-    bullets: ["Researched policy-driven active learning combined with pseudo-labeling, in Python and PyTorch."]
-  },
-  {
-    role: "Game Developer",
-    org: "Unipoly Games and Moraba Games",
-    place: "Istanbul and Tehran",
-    dates: "Feb 2021 – Jan 2022",
-    bullets: ["Built iOS and Android games in C# and Unity; reworked ad placement and UX, raising ad revenue by about 40%."]
+    title: "Court Orderly",
+    where: "Multisensory Studio, University of Calgary · 2025–2026",
+    link: "https://courtorderly.ca/",
+    body: "I built Court Orderly on my own, from the first commit to production on AWS. OCR and LLMs extract cited facts from legal case files and draft court orders, with pluggable providers (Textract, Bedrock, OpenAI) behind a FastAPI and React app. Because the data is sensitive legal material, I also owned security and compliance: MFA, consent and retention workflows, a privacy-law gap analysis and Canadian data hosting."
   }
 ];
 
+const experience = [
+  { role: "Platform Engineer", org: "BigGeo", dates: "Aug 2026 – Present", line: "Data platform: ETL, query engine and caching, CI/CD, observability and agent tooling." },
+  { role: "AI Software Engineer", org: "Multisensory Studio, University of Calgary", dates: "Oct 2025 – Jun 2026", line: "Built and secured Court Orderly, an AI platform for drafting court orders." },
+  { role: "Research Assistant", org: "Serious Games Research Group, University of Calgary", dates: "Sep 2023 – Apr 2026", line: "ML repair of generated game levels with YOLO segmentation and physics simulation; 45% better generation efficiency; three papers." },
+  { role: "GIS R&D Intern", org: "City of Calgary", dates: "May 2024 – Sep 2025", line: "ArcGIS analysis tools, 3D city models from aerial imagery and web apps for the city's Digital Twin." },
+  { role: "Research Assistant", org: "APA AI Lab, University of Tabriz", dates: "Feb 2022 – Aug 2023", line: "Active learning with pseudo-labeling in PyTorch." },
+  { role: "Game Developer", org: "Unipoly Games and Moraba Games", dates: "Feb 2021 – Jan 2022", line: "Mobile games in Unity; about 40% more ad revenue from reworked ad placement." }
+];
+
 const projects = [
-  {
-    name: "Churn prediction pipeline",
-    text: "Training, evaluation and serving for a churn model, with experiment tracking and CI/CD.",
-    stack: "Scikit-learn, FastAPI, Docker, MLflow, GitHub Actions",
-    link: "https://github.com/mahdifarro/churn-prediction",
-    image: `${base}churn_prediction_architecture_whitebg.svg`
-  },
-  {
-    name: "LLM text summarizer",
-    text: "Summarization with Llama and LangChain, using prompt chaining to keep summaries factual, served as an API.",
-    stack: "Llama, LangChain, FastAPI, Docker",
-    link: "https://github.com/mahdifarro/llm",
-    image: `${base}llm_text.png`
-  },
-  {
-    name: "Stock market prediction",
-    text: "A time-series price model combined with sentiment from scraped financial news.",
-    stack: "Python, Selenium, BeautifulSoup",
-    link: "https://github.com/mahdifarro/stock_market_prediction",
-    image: `${base}time_series_analysis.png`
-  },
-  {
-    name: "Reinforcement learning agents",
-    text: "Flying agents trained with imitation and reinforcement learning to stay stable in difficult environments.",
-    stack: "Unity ML-Agents, C#",
-    link: "https://github.com/mahdifarro/Humming-Bird-AI",
-    image: `${base}humming_bird.png`
-  },
-  {
-    name: "Face segmentation app",
-    text: "Real-time face segmentation running on the phone.",
-    stack: "Unity, TensorFlow",
-    link: "https://github.com/mahdifarro/image-segmentation-unity",
-    image: `${base}face_segmen.png`
-  }
+  { name: "Churn prediction pipeline", text: "Training, serving and CI/CD with MLflow tracking.", link: "https://github.com/mahdifarro/churn-prediction" },
+  { name: "LLM text summarizer", text: "Llama and LangChain with prompt chaining for factual summaries.", link: "https://github.com/mahdifarro/llm" },
+  { name: "Stock market prediction", text: "Time-series model combined with news sentiment.", link: "https://github.com/mahdifarro/stock_market_prediction" },
+  { name: "Reinforcement learning agents", text: "Flying agents trained in Unity ML-Agents.", link: "https://github.com/mahdifarro/Humming-Bird-AI" },
+  { name: "Face segmentation app", text: "Real-time segmentation on the phone.", link: "https://github.com/mahdifarro/image-segmentation-unity" }
 ];
 
 const publications = [
@@ -134,13 +82,15 @@ function App() {
         <h1>Mahdi Farrokhimaleki</h1>
         <p className="role">Platform engineer at BigGeo, Calgary</p>
         <p>
-          I build data infrastructure: ETL pipelines, query engines, caching, and the CI/CD and monitoring
-          around them. A growing part of that work is putting agents to use, wired into our logs and code
-          review so routine bugs get fixed with a person still in the loop.
+          I design and run the data platform under BigGeo's spatial products: the ETL system, the query engine
+          and its caching, and the build, deploy and monitoring pipeline around them. I like to measure before
+          I optimize, keep systems simple to operate, and put agents to work where they remove routine toil
+          without taking people out of the loop.
         </p>
         <p>
-          Before BigGeo I did an M.Sc. in Computer Science at the University of Calgary, where my research
-          used machine learning to repair procedurally generated game levels.
+          Before BigGeo I built <a href="https://courtorderly.ca/" target="_blank" rel="noreferrer">Court Orderly</a>,
+          an AI platform for drafting family-law court orders, and did an M.Sc. in Computer Science at the
+          University of Calgary with three peer-reviewed papers.
         </p>
         <nav className="links">
           <a href={links.email}>Email</a>
@@ -151,6 +101,18 @@ function App() {
       </header>
 
       <main>
+        <section id="work">
+          <h2>Selected work</h2>
+          {selectedWork.map((w) => (
+            <article className="work" key={w.title}>
+              <h3>{w.link ? <a href={w.link} target="_blank" rel="noreferrer">{w.title}</a> : w.title}</h3>
+              <p className="where">{w.where}</p>
+              <p>{w.body}</p>
+              {w.result && <p className="result">{w.result}</p>}
+            </article>
+          ))}
+        </section>
+
         <section id="experience">
           <h2>Experience</h2>
           {experience.map((job) => (
@@ -160,27 +122,9 @@ function App() {
                 <h3>
                   {job.role} <span className="job__org">· {job.org}</span>
                 </h3>
-                <ul>
-                  {job.bullets.map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
+                <p className="note">{job.line}</p>
               </div>
             </article>
-          ))}
-        </section>
-
-        <section id="projects">
-          <h2>Projects</h2>
-          {projects.map((p) => (
-            <a className="project" key={p.name} href={p.link} target="_blank" rel="noreferrer">
-              <img src={p.image} alt="" loading="lazy" />
-              <div>
-                <h3>{p.name}</h3>
-                <p>{p.text}</p>
-                <p className="stack">{p.stack}</p>
-              </div>
-            </a>
           ))}
         </section>
 
@@ -214,6 +158,18 @@ function App() {
               <h3>B.Sc. Computer Engineering <span className="job__org">· University of Tabriz</span></h3>
             </div>
           </article>
+        </section>
+
+        <section id="projects">
+          <h2>Earlier projects</h2>
+          <ul className="plain">
+            {projects.map((p) => (
+              <li key={p.name}>
+                <a href={p.link} target="_blank" rel="noreferrer">{p.name}</a>
+                <span className="venue">{p.text}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
 

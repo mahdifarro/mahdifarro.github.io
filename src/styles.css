@@ -123,3 +123,13 @@ footer {
   .project { grid-template-columns: 88px 1fr; gap: 14px; }
   .project img { width: 88px; height: 60px; }
 }
+
+.work { margin-bottom: 32px; }
+.work h3 { font-size: 17px; margin-bottom: 2px; }
+.work p { margin: 0 0 8px; }
+.where { color: var(--muted); font-size: 14px; }
+.result {
+  font-size: 15px;
+  padding-left: 12px;
+  border-left: 2px solid var(--text);
+}
