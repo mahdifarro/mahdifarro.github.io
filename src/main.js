@@ -145,6 +145,8 @@ canvas.addEventListener("wheel", (e) => {
 const card = document.getElementById("card");
 const CONTENT = {};
 document.querySelectorAll("#stops [data-stop]").forEach((s) => { CONTENT[s.dataset.stop] = s.innerHTML; });
+// The card shows this content, so screen readers shouldn't read it twice.
+document.getElementById("stops").setAttribute("aria-hidden", "true");
 
 let current = null;
 function go(key, animate = true) {

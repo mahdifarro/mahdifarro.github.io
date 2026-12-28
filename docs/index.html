@@ -4,13 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mahdi Farrokhimaleki</title>
+    <script>document.documentElement.classList.add("js");</script>
     <meta name="description" content="Mahdi Farrokhimaleki, platform engineer at BigGeo in Calgary, focused on data and machine learning." />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%2316161a'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%23f7f6f2' font-family='Georgia,serif'>MF</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="/assets/index-CxXRQO0i.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DfbjDeHl.css">
+    <script type="module" crossorigin src="/assets/index-wO3Ie92j.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-B_EBJ9hW.css">
   </head>
   <body>
     <canvas id="map" aria-hidden="true"></canvas>
@@ -37,8 +38,9 @@
       </div>
     </footer>
 
-    <!-- Card content lives in the HTML so it stays readable without the map. -->
-    <div id="stops" hidden>
+    <!-- All content lives here as plain HTML, so readers without JavaScript see it.
+         With JavaScript on, it is visually hidden and shown one card at a time. -->
+    <div id="stops" class="stops">
       <section data-stop="about">
         <p class="kicker"><span>Calgary, Canada</span></p>
         <h1>Mahdi Farrokhimaleki</h1>
